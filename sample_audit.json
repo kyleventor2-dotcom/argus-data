@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.1",
+  "report_metadata": {
+    "report_id": "ARGUS-EXAMPLE-NOT-A-REAL-RECORD",
+    "generated_at": null,
+    "status": "example_only",
+    "client_issue_approval_required": true
+  },
+  "project": null,
+  "lease": null,
+  "scan_run": {
+    "scan_run_id": "EXAMPLE-NOT-A-REAL-RECORD",
+    "status": "analyst_review",
+    "model_confidence_is_threat_probability": false
+  },
+  "imagery_sources": [],
+  "detections": [],
+  "findings": [],
+  "misidentified_target_exposure": [],
+  "limitations": [
+    "Example file only; no real client or site data.",
+    "Model confidence is a detection score, not a probability of threat."
+  ]
+}
