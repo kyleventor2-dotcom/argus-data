@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Argus Audit JSON v1.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report_metadata",
+    "scan_run",
+    "imagery_sources",
+    "detections",
+    "findings",
+    "misidentified_target_exposure",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.1"
+    },
+    "report_metadata": {
+      "type": "object"
+    },
+    "project": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "lease": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "scan_run": {
+      "type": "object"
+    },
+    "imagery_sources": {
+      "type": "array"
+    },
+    "detections": {
+      "type": "array"
+    },
+    "findings": {
+      "type": "array"
+    },
+    "misidentified_target_exposure": {
+      "type": "array",
+      "items": {
+        "$ref": "misidentified_target_exposure.schema.json"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}
