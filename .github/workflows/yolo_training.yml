@@ -1,0 +1,24 @@
+name: Argus YOLO Training Handoff
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Prepare training handoff manifest
+        run: python scripts/yolo_training_handoff.py
+      - name: Upload handoff manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: argus-yolo-training-handoff
+          path: build/yolo_training_handoff.json
+          if-no-files-found: error
