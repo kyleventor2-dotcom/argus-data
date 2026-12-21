@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Environment (NEVER commit real keys)
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large artifacts (don't commit model weights)
+*.pt
+*.pth
+*.onnx
+build/
+dist/
+
+# Transfer artifacts
+*.zip
