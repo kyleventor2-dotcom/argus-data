@@ -1,1 +1,64 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Confirmation of Written Authorization</title><link rel="stylesheet" href="styles.css"></head><body><section class="page cover"><div class="kicker">ARGUS DATA LLC / ARGUS SECURITY</div><h1 style="margin-top:35mm">Confirmation of<br>Written Authorization</h1><p>Authorization reference: {{ authorization.reference }}</p><p>Client / Operator: {{ authorization.operator_name }}</p><p>Approved scope: {{ authorization.scope_summary }}</p><p>Approved at: {{ authorization.approved_at }}</p><p>Approving email (electronic signature): {{ authorization.approver_email }}</p><div class="panel" style="margin-top:30mm;background:#10243a;color:white">This document records the authorization approval event and the details submitted at approval time.</div></section></body></html>
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Confirmation of Written Authorization</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<section class="page cover" style="display:flex;flex-direction:column;min-height:255mm;page-break-after:auto;">
+  <div class="classification-banner">CONFIDENTIAL</div>
+
+  <header class="page-header">
+    <div class="brand-lockup">
+      <img class="argus-mark" src="argus-mark.png" alt="Argus mark">
+      <div>
+        <div class="wordmark-argus">ARGUS <span class="wordmark-security">SECURITY</span></div>
+        <div class="wordmark-descriptor">GEOSPATIAL INTELLIGENCE</div>
+      </div>
+    </div>
+  </header>
+
+  <main style="flex:1 0 auto;">
+    <h1 style="margin-top:35mm">Confirmation of<br>Written Authorization</h1>
+
+    <p>Authorization reference: {{ authorization.reference }}</p>
+    <p>Client / Operator: {{ authorization.operator_name }}</p>
+    <p>Approved scope: {{ authorization.scope_summary }}</p>
+
+    <p>
+      Approved at:
+      {% if authorization.approved_at and authorization.approved_at.strftime is defined %}
+        {{ authorization.approved_at.strftime('%Y-%m-%d %H:%M:%S %Z') }}
+      {% elif authorization.approved_at %}
+        {{ authorization.approved_at }}
+      {% else %}
+        Timestamp not provided
+      {% endif %}
+    </p>
+
+    <p>Approving email (electronic signature): {{ authorization.approver_email }}</p>
+
+    <div class="panel" style="margin-top:30mm;background:#0E1926;color:#E6EDF6;border-color:#1E3042">
+      This document records the authorization approval event and the details submitted at approval time.
+    </div>
+
+    <p style="margin-top:12mm">
+      By approving this authorization, the identified client/operator confirms that the stated scope was submitted and approved for the purposes described in this record.
+    </p>
+
+    <div class="signature-block">
+      <div class="signature-line"></div>
+      <p>Electronic approval recorded for {{ authorization.approver_email }}</p>
+    </div>
+  </main>
+
+  <footer class="footer" style="position:static;margin-top:auto;flex:0 0 auto;">
+    ARGUS DATA LLC · Signed Authorization · {{ authorization.reference }}<br>
+    Executed electronic copy — retain with the engagement authorization record.
+  </footer>
+</section>
+
+</body>
+</html>
