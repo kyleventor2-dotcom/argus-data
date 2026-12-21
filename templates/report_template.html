@@ -1,18 +1,199 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Argus Intelligence Report</title><link rel="stylesheet" href="styles.css"></head><body>
-<section class="page cover"><div class="kicker">ARGUS DATA LLC / ARGUS SECURITY</div><div style="margin-top:42mm"><h1>GEOSPATIAL<br>INTELLIGENCE REPORT</h1><p>{{ audit.project.name if audit.project else 'Project not provided' }}</p><p>{{ audit.lease.lease_name if audit.lease else 'Lease not provided' }}</p><p>Report {{ audit.report_metadata.report_id }}</p></div><div class="panel" style="background:#10243a;color:#eaf7ff;border-color:#25415c;margin-top:30mm"><b>INTERNAL QA DRAFT</b><br>Not approved for client distribution. Human review and sign-off required.</div></section>
-<section class="page"><h2>02 · Scope and methodology</h2><p>Scope is limited to the project, lease, imagery sources, and acquisition window recorded in this report's source data.</p><div class="panel"><b>Authorized scope</b><p>{{ audit.lease.authorization_reference if audit.lease and audit.lease.authorization_reference else 'Not provided' }}</p><p>Boundary and date coverage must be verified before client issue.</p></div><p class="muted">This report summarizes timestamped imagery observations. It does not establish ownership, intent, contents, or unauthorized activity from appearance alone.</p></section>
-<section class="page"><h2>03 · Executive summary</h2><div class="panel"><b>Scan status:</b> {{ audit.scan_run.status if audit.scan_run else 'Not provided' }}<br><b>Model:</b> {{ audit.scan_run.model_name if audit.scan_run else 'Not provided' }} {{ audit.scan_run.model_version if audit.scan_run else '' }}<br><b>Detections:</b> {{ audit.detections|length }}<br><b>Findings:</b> {{ audit.findings|length }}</div><p>Analyst-reviewed conclusions are not generated automatically by this template.</p></section>
-<section class="page"><h2>04 · Project and lease overview</h2><table><tr><th>Field</th><th>Value</th></tr><tr><td>Project</td><td>{{ audit.project.name if audit.project else 'Not provided' }}</td></tr><tr><td>Lease</td><td>{{ audit.lease.lease_name if audit.lease else 'Not provided' }}</td></tr><tr><td>County / State</td><td>{{ audit.lease.county if audit.lease else 'Not provided' }} / {{ audit.lease.state if audit.lease else 'Not provided' }}</td></tr><tr><td>Acres</td><td>{{ audit.lease.acreage if audit.lease and audit.lease.acreage else 'Not provided' }}</td></tr></table></section>
-<section class="page"><h2>05 · Asset and observation overview</h2><div class="panel">Raw model detections: {{ audit.detections|length }}<br>Analyst findings: {{ audit.findings|length }}</div><p>Counts are source-record counts and must not be interpreted as verified asset counts unless review status confirms that classification.</p></section>
-<section class="page"><h2>06 · Detection methodology</h2><table><tr><th>Model</th><td>{{ audit.scan_run.model_name if audit.scan_run else 'Not provided' }}</td></tr><tr><th>Version</th><td>{{ audit.scan_run.model_version if audit.scan_run else 'Not provided' }}</td></tr><tr><th>Weights hash</th><td>{{ audit.scan_run.model_weights_hash if audit.scan_run else 'Not provided' }}</td></tr><tr><th>Threshold</th><td>{{ audit.scan_run.confidence_threshold if audit.scan_run else 'Not provided' }}</td></tr></table><div class="flag">Model confidence is a detection score, not a probability of threat.</div></section>
-<section class="page"><h2>07 · Priority review findings</h2>{% for f in audit.findings %}<div class="panel"><b>{{ f.finding_code or f.finding_id }} · {{ f.title }}</b><p>{{ f.summary or 'Summary not provided' }}</p><p class="muted">Priority: {{ f.priority }} · Status: {{ f.status }}</p></div>{% else %}<p>No findings have been recorded for this scan.</p>{% endfor %}</section>
-<section class="page"><h2>07B · Misidentified target exposure</h2><p>Dismissed detections flagged for a secondary adversarial-exposure review. This section documents the possibility that a false identification could itself create risk; it does not assert malicious intent.</p>{% for x in audit.misidentified_target_exposure %}<div class="panel"><b>{{ x.detection_id }}</b><p>{{ x.adversarial_risk_note }}</p><p>Secondary risk: {{ x.secondary_risk_level }}</p><p>Suggested action: {{ x.suggested_action }}</p></div>{% else %}<p>No misidentified-target exposure records have been submitted.</p>{% endfor %}</section>
-<section class="page"><h2>08 · Watchlist and validation queue</h2><p>Items requiring additional analyst validation are listed separately from verified findings.</p></section>
-<section class="page"><h2>09 · Imagery evidence and provenance</h2>{% for x in audit.imagery_sources %}<div class="panel"><b>{{ x.provider }}</b><p>Source: {{ x.source_reference }}</p><p>Acquired: {{ x.acquisition_time or 'Not provided' }} · License: {{ x.license_reference or 'Not provided' }}</p></div>{% else %}<p>No imagery sources attached.</p>{% endfor %}</section>
-<section class="page"><h2>10 · Observation register</h2><table><tr><th>Detection</th><th>Class</th><th>Confidence</th><th>Review status</th></tr>{% for d in audit.detections %}<tr><td>{{ d.detection_id }}</td><td>{{ d.class_label }}</td><td>{{ d.model_confidence }}</td><td>{{ d.review_status }}</td></tr>{% else %}<tr><td colspan="4">No detections recorded.</td></tr>{% endfor %}</table></section>
-<section class="page"><h2>11 · Defensive assessment themes</h2><p>Use broad governance, asset-management, and resilience themes. Do not include intrusion routes, exploitable access details, patrol schedules, response timing, or security-response gaps.</p></section>
-<section class="page"><h2>12 · Environmental and operational context</h2><p>Interpret observations in light of image date, resolution, cloud/haze, geospatial accuracy, and known limitations.</p></section>
-<section class="page"><h2>13 · Mitigation and improvement plan</h2><p>Recommendations require analyst review, client context, an assigned owner, and an agreed review window before distribution.</p></section>
-<section class="page"><h2>14 · Continuous monitoring proposal</h2><p>Coverage, imagery cadence, review cadence, service levels, pricing, and exclusions must be populated from an approved contract.</p></section>
-<section class="page"><h2>15 · Appendix and limitations</h2><ul>{% for item in audit.limitations %}<li>{{ item }}</li>{% endfor %}</ul><p>Missing values remain marked as not provided. This report is an internal QA draft until human approval.</p></section>
-</body></html>
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Argus Intelligence Report</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+{% macro page_header() %}
+<div class="classification-banner">CONFIDENTIAL // CLIENT DISTRIBUTION ONLY</div>
+<header class="page-header">
+  <div class="brand-lockup">
+    <img class="argus-mark" src="argus-mark.png" alt="Argus mark">
+    <div>
+      <div class="wordmark-argus">ARGUS <span class="wordmark-security">SECURITY</span></div>
+      <div class="wordmark-descriptor">GEOSPATIAL INTELLIGENCE</div>
+    </div>
+  </div>
+</header>
+{% endmacro %}
+
+<section class="page cover">
+  {{ page_header() }}
+  <div style="margin-top:42mm">
+    <h1>GEOSPATIAL<br>INTELLIGENCE REPORT</h1>
+    <p>{{ audit.project.name if audit.project else 'Project not provided' }}</p>
+    <p>{{ audit.lease.lease_name if audit.lease else 'Lease not provided' }}</p>
+    <p>Report {{ audit.report_metadata.report_id }}</p>
+  </div>
+  <div class="panel" style="background:#0E1926;color:#E6EDF6;border-color:#1E3042;margin-top:30mm">
+    <b>CLIENT REPORT</b><br>
+    Prepared for authorized client review. Findings and observations remain subject to the limitations and review status documented herein.
+  </div>
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>02 · Scope and methodology</h2>
+  <p>Scope is limited to the project, lease, imagery sources, and acquisition window recorded in this report's source data.</p>
+  <div class="panel">
+    <b>Authorized scope</b>
+    <p>{{ audit.lease.authorization_reference if audit.lease and audit.lease.authorization_reference else 'Not provided' }}</p>
+    <p>Boundary and date coverage must be verified before client issue.</p>
+  </div>
+  <p class="muted">This report summarizes timestamped imagery observations. It does not establish ownership, intent, contents, or unauthorized activity from appearance alone.</p>
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>03 · Executive summary</h2>
+  <div class="panel">
+    <b>Scan status:</b> {{ audit.scan_run.status if audit.scan_run else 'Not provided' }}<br>
+    <b>Model:</b> {{ audit.scan_run.model_name if audit.scan_run else 'Not provided' }} {{ audit.scan_run.model_version if audit.scan_run else '' }}<br>
+    <b>Detections:</b> {{ audit.detections|length }}<br>
+    <b>Findings:</b> {{ audit.findings|length }}
+  </div>
+  <p>Analyst-reviewed conclusions are not generated automatically by this template.</p>
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>04 · Project and lease overview</h2>
+  <table>
+    <tr><th>Field</th><th>Value</th></tr>
+    <tr><td>Project</td><td>{{ audit.project.name if audit.project else 'Not provided' }}</td></tr>
+    <tr><td>Lease</td><td>{{ audit.lease.lease_name if audit.lease else 'Not provided' }}</td></tr>
+    <tr><td>County / State</td><td>{{ audit.lease.county if audit.lease else 'Not provided' }} / {{ audit.lease.state if audit.lease else 'Not provided' }}</td></tr>
+    <tr><td>Acres</td><td>{{ audit.lease.acreage if audit.lease and audit.lease.acreage else 'Not provided' }}</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>05 · Asset and observation overview</h2>
+  <div class="panel">
+    Raw model detections: {{ audit.detections|length }}<br>
+    Analyst findings: {{ audit.findings|length }}
+  </div>
+  <p>Counts are source-record counts and must not be interpreted as verified asset counts unless review status confirms that classification.</p>
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>06 · Detection methodology</h2>
+  <table>
+    <tr><th>Model</th><td>{{ audit.scan_run.model_name if audit.scan_run else 'Not provided' }}</td></tr>
+    <tr><th>Version</th><td>{{ audit.scan_run.model_version if audit.scan_run else 'Not provided' }}</td></tr>
+    <tr><th>Weights hash</th><td>{{ audit.scan_run.model_weights_hash if audit.scan_run else 'Not provided' }}</td></tr>
+    <tr><th>Threshold</th><td>{{ audit.scan_run.confidence_threshold if audit.scan_run else 'Not provided' }}</td></tr>
+  </table>
+  <div class="flag">Model confidence is a detection score, not a probability of threat.</div>
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>07 · Priority review findings</h2>
+  {% for f in audit.findings %}
+  <div class="panel">
+    <b>{{ f.finding_code or f.finding_id }} · {{ f.title }}</b>
+    <p>{{ f.summary or 'Summary not provided' }}</p>
+    <p class="muted">Priority: {{ f.priority }} · Status: {{ f.status }}</p>
+  </div>
+  {% else %}
+  <p>No findings have been recorded for this scan.</p>
+  {% endfor %}
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>07B · Misidentified target exposure</h2>
+  <p>Dismissed detections flagged for a secondary adversarial-exposure review. This section documents the possibility that a false identification could itself create risk; it does not assert malicious intent.</p>
+  {% for x in audit.misidentified_target_exposure %}
+  <div class="panel">
+    <b>{{ x.detection_id }}</b>
+    <p>{{ x.adversarial_risk_note }}</p>
+    <p>Secondary risk: {{ x.secondary_risk_level }}</p>
+    <p>Suggested action: {{ x.suggested_action }}</p>
+  </div>
+  {% else %}
+  <p>No misidentified-target exposure records have been submitted.</p>
+  {% endfor %}
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>08 · Watchlist and validation queue</h2>
+  <p>Items requiring additional analyst validation are listed separately from verified findings.</p>
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>09 · Imagery evidence and provenance</h2>
+  {% for x in audit.imagery_sources %}
+  <div class="panel">
+    <b>{{ x.provider }}</b>
+    <p>Source: {{ x.source_reference }}</p>
+    <p>Acquired: {{ x.acquisition_time or 'Not provided' }} · License: {{ x.license_reference or 'Not provided' }}</p>
+  </div>
+  {% else %}
+  <p>No imagery sources attached.</p>
+  {% endfor %}
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>10 · Observation register</h2>
+  <table>
+    <tr><th>Detection</th><th>Class</th><th>Confidence</th><th>Review status</th></tr>
+    {% for d in audit.detections %}
+    <tr>
+      <td>{{ d.detection_id }}</td>
+      <td>{{ d.class_label }}</td>
+      <td>{{ d.model_confidence }}</td>
+      <td>{{ d.review_status }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No detections recorded.</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>11 · Defensive assessment themes</h2>
+  <p>Use broad governance, asset-management, and resilience themes. Do not include intrusion routes, exploitable access details, patrol schedules, response timing, or security-response gaps.</p>
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>12 · Environmental and operational context</h2>
+  <p>Interpret observations in light of image date, resolution, cloud/haze, geospatial accuracy, and known limitations.</p>
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>13 · Mitigation and improvement plan</h2>
+  <p>Recommendations require analyst review, client context, an assigned owner, and an agreed review window before distribution.</p>
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>14 · Continuous monitoring proposal</h2>
+  <p>Coverage, imagery cadence, review cadence, service levels, pricing, and exclusions must be populated from an approved contract.</p>
+</section>
+
+<section class="page">
+  {{ page_header() }}
+  <h2>15 · Appendix and limitations</h2>
+  <ul>
+    {% for item in audit.limitations %}
+    <li>{{ item }}</li>
+    {% endfor %}
+  </ul>
+  <p>Missing values remain marked as not provided. This report is subject to the review status and distribution authorization recorded for the engagement.</p>
+</section>
+
+</body>
+</html>
