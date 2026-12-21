@@ -1,3 +1,4 @@
+
 name: Argus Scan Worker
 on:
  # schedule:
@@ -30,4 +31,6 @@ jobs:
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           YOLO_MODEL_PATH: ${{ secrets.YOLO_MODEL_PATH }}
+          YOLO_MODEL_STORAGE_KEY: ${{ secrets.YOLO_MODEL_STORAGE_KEY }}
+          YOLO_MODEL_SHA256: ${{ secrets.YOLO_MODEL_SHA256 }}
         run: python scripts/scan_worker.py --once
