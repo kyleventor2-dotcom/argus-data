@@ -1,3 +1,4 @@
+
 """Build an evidence-first audit JSON document for one scan run."""
 from datetime import datetime, timezone
 from common import rest_get, write_json
@@ -11,7 +12,7 @@ def build_audit(scan_run_id: str):
     if not scan: raise RuntimeError(f"Scan run not found: {scan_run_id}")
     project=one("projects","project_id",scan.get("project_id")) if scan.get("project_id") else None
     lease=one("leases","lease_id",scan.get("lease_id")) if scan.get("lease_id") else None
-    detections=rest_get("scan_detections",{"select":"detection_id,class_label,model_confidence,bbox,geometry,evidence_object_key,source_image_object_key,review_status,analyst_notes,processing_metadata","scan_run_id":f"eq.{scan_run_id}"})
+    detections=rest_get("scan_detections",{"select":"detection_id,class_label,model_confidence,bbox,geometry,evidence_object_key,source_image_object_key,review_status,analyst_notes,processing_metadata,adversarial_risk_flag,adversarial_risk_note,secondary_risk_level,suggested_action,adversarial_flagged_by,adversarial_flagged_at","scan_run_id":f"eq.{scan_run_id}"})
     findings=rest_get("findings",{"select":"finding_id,finding_code,title,summary,priority,status,evidence_detection_ids,recommendation,approved_by,approved_at","scan_run_id":f"eq.{scan_run_id}"})
     imagery=rest_get("imagery_sources",{"select":"imagery_id,provider,source_reference,license_reference,acquisition_time,resolution_m,geospatial_accuracy_m,cloud_haze_notes,storage_object_key","scan_run_id":f"eq.{scan_run_id}"})
     return {
@@ -30,7 +31,7 @@ def build_audit(scan_run_id: str):
         "suggested_action":d.get("suggested_action"),
         "reviewed_by":d.get("adversarial_flagged_by"),
         "reviewed_at":d.get("adversarial_flagged_at"),
-      } for d in detections if d.get("secondary_risk_level")],
+      } for d in detections if d.get("adversarial_risk_flag")],
       "limitations":["Model confidence is a detection score, not a probability of threat.","Image-pixel bounding boxes are not geographic coordinates unless a validated georeferencing step supplies geometry.","Imagery is a timestamped acquisition snapshot, not automatically live.","Analyst review and authorized scope are required before client issue."],
     }
 
