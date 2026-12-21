@@ -1,3 +1,4 @@
+
 """Build QA-draft audit JSON/PDF deliverables for completed scan runs."""
 from pathlib import Path
 from common import rest_get, rest_post, storage_upload, sha256_file, write_json
@@ -18,7 +19,7 @@ def process_completed(limit=5):
         audit_key=f"reports/{scan_id}/audit.json"; pdf_key=f"reports/{scan_id}/report.pdf"
         storage_upload(audit_path,audit_key,"application/json");storage_upload(pdf_path,pdf_key,"application/pdf")
         rest_post("audit_snapshots",{"scan_run_id":scan_id,"report_id":audit["report_metadata"]["report_id"],"schema_version":audit["schema_version"],"audit_json":audit,"sha256_checksum":checksum})
-        rest_post("deliverables",{"project_id":run.get("project_id"),"scan_run_id":scan_id,"lease_id":run.get("lease_id"),"deliverable_type":"pdf_report","title":f"Argus Intelligence Report — {run.get('run_code') or scan_id[:8]}","storage_object_key":pdf_key,"version":1,"status":"qa_review"})
+        rest_post("deliverables",{"project_id":run.get("project_id"),"scan_run_id":scan_id,"lease_id":run.get("lease_id"),"branch":run.get("branch") or "security","deliverable_type":"pdf_report","title":f"Argus Intelligence Report — {run.get('run_code') or scan_id[:8]}","storage_object_key":pdf_key,"version":1,"status":"qa_review"})
         processed+=1
     print(json.dumps({"completed_runs_seen":len(runs),"qa_reports_created":processed}))
 
