@@ -1,4 +1,5 @@
 -- Move SECURITY DEFINER helpers into the private schema and expose safe invoker wrappers.
+CREATE SCHEMA IF NOT EXISTS private;
 CREATE OR REPLACE FUNCTION private.current_company_role() RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public,auth AS $$ SELECT cu.role FROM public.company_users cu WHERE cu.user_id=auth.uid() AND cu.is_active=true LIMIT 1 $$;
 CREATE OR REPLACE FUNCTION private.current_allowed_branches() RETURNS text[] LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public,auth AS $$ SELECT CASE WHEN private.current_company_role() IN ('owner','admin') THEN ARRAY['security','lead_gen']::text[] ELSE COALESCE((SELECT cu.allowed_branches FROM public.company_users cu WHERE cu.user_id=auth.uid() AND cu.is_active=true LIMIT 1),ARRAY[]::text[]) END $$;
 CREATE OR REPLACE FUNCTION private.can_access_branch(p_branch text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public,auth AS $$ SELECT private.current_company_role() IN ('owner','admin') OR p_branch=ANY(private.current_allowed_branches()) $$;
